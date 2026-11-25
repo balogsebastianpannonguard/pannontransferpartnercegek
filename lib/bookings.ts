@@ -74,6 +74,8 @@ export interface Booking {
   status: BookingStatus;
   assignedDriverId?: string;
   assignedDriverName?: string;
+  /** Nem a foglaláson tárolt mező: listázáskor a staff_users-ből csatoljuk. */
+  assignedDriverPhone?: string;
   assignedVehicleId?: string;
   assignedVehicleName?: string;
   driverNotified?: boolean;
@@ -647,7 +649,41 @@ export async function listUserBookings(
     .find(buildUserBookingsFilter(userEmail, portal))
     .sort({ createdAt: -1 })
     .toArray();
-  return docs.map(convertDocId);
+  return attachDriverPhones(docs.map(convertDocId));
+}
+
+/**
+ * A diszpécser csak a sofőr azonosítóját és nevét menti a foglalásra, a telefonszám a staff_users-ben van.
+ * Ezt csatoljuk hozzá (assignedDriverPhone), hogy a portálon látszódjon a sofőr elérhetősége.
+ */
+async function attachDriverPhones(bookings: Booking[]): Promise<Booking[]> {
+  const ids = [
+    ...new Set(
+      bookings
+        .map((b) => b.assignedDriverId)
+        .filter((id): id is string => typeof id === 'string' && ObjectId.isValid(id))
+    ),
+  ];
+  if (ids.length === 0) return bookings;
+  try {
+    const db = await getDb();
+    const drivers = await db
+      .collection('staff_users')
+      .find({ _id: { $in: ids.map((id) => new ObjectId(id)) } }, { projection: { phone: 1 } })
+      .toArray();
+    const phoneById = new Map(
+      drivers
+        .filter((d) => typeof d.phone === 'string' && d.phone.trim())
+        .map((d) => [d._id.toString(), String(d.phone).trim()])
+    );
+    return bookings.map((b) => {
+      const phone = b.assignedDriverId ? phoneById.get(b.assignedDriverId) : undefined;
+      return phone ? { ...b, assignedDriverPhone: phone } : b;
+    });
+  } catch {
+    // A telefonszám kiegészítő adat – hiba esetén a foglalások enélkül is visszamennek.
+    return bookings;
+  }
 }
 
 export async function getBookingByCode(

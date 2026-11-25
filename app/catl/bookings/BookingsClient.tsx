@@ -95,6 +95,7 @@ interface Booking {
   luggage: number;
   comment?: string;
   assignedDriverName?: string;
+  assignedDriverPhone?: string;
   assignedVehicleName?: string;
   driverName?: string;
   vehicleName?: string;
@@ -1295,6 +1296,16 @@ export default function CatlBookingsClient() {
                                     <span className="text-slate-400 font-medium ml-2">· {vehicle}</span>
                                   )}
                                 </p>
+                                {driver && booking.assignedDriverPhone && (
+                                  <a
+                                    href={`tel:${booking.assignedDriverPhone.replace(/[^\d+]/g, "")}`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-200 text-[11px] font-bold hover:bg-white/10"
+                                  >
+                                    <Phone className="w-3 h-3" />
+                                    {booking.assignedDriverPhone}
+                                  </a>
+                                )}
                                 {booking.driverAcknowledged ? (
                                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-bold">
                                     <Check className="w-3 h-3" />
@@ -1435,6 +1446,17 @@ export default function CatlBookingsClient() {
                                   <InfoRow icon={<User className="w-3.5 h-3.5" />} label={t("fieldDriver")}>
                                     {driver || <span className="text-slate-500 font-medium">{t("driverPending")}</span>}
                                   </InfoRow>
+                                  {driver && booking.assignedDriverPhone && (
+                                    <InfoRow icon={<Phone className="w-3.5 h-3.5" />} label={t("fieldDriverPhone")}>
+                                      <a
+                                        href={`tel:${booking.assignedDriverPhone.replace(/[^\d+]/g, "")}`}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="hover:underline"
+                                      >
+                                        {booking.assignedDriverPhone}
+                                      </a>
+                                    </InfoRow>
+                                  )}
                                   <InfoRow icon={<Car className="w-3.5 h-3.5" />} label={t("fieldVehicle")}>
                                     {vehicle || <span className="text-slate-500 font-medium">{t("driverPending")}</span>}
                                   </InfoRow>
