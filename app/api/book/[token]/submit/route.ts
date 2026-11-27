@@ -22,12 +22,9 @@ import {
   buildNiConfirmationRecipients,
   sendNiBookingConfirmations,
 } from "@/lib/ni-notifications";
+import { getDispatcherEmailTargets } from "@/lib/portal-notifications";
 
 export const dynamic = "force-dynamic";
-
-interface StaffEmailRecord {
-  email?: string;
-}
 
 function getRequestOrigin(request: Request): string {
   const originHeader = request.headers.get("origin");
@@ -167,18 +164,7 @@ export async function POST(
     }
 
     const db = await getDb();
-    const staffUsers = await db
-      .collection("staff_users")
-      .find({ role: { $in: ["dispatcher", "admin"] }, status: "active" })
-      .project({ email: 1, _id: 0 })
-      .toArray();
-    const dispatcherEmails = (staffUsers as StaffEmailRecord[])
-      .map((user) => user.email)
-      .filter((email): email is string => typeof email === "string" && email.includes("@"));
-    const uniqueDispatcherTargets: string[] =
-      dispatcherEmails.length > 0
-        ? Array.from(new Set(dispatcherEmails))
-        : [process.env.DISPATCHER_EMAIL || "balogh.sebastian@pannonguard.hu"];
+    const uniqueDispatcherTargets = await getDispatcherEmailTargets();
 
     const dispatcherHtml = buildDispatcherNotificationEmail({
       bookingCode: createdBooking.bookingCode,

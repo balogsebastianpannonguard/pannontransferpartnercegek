@@ -139,7 +139,10 @@ export async function sendPortalCancellationNotifications(params: {
   }
 }
 
-/** Az aktív diszpécser/admin felhasználók címei; ha nincs ilyen, a DISPATCHER_EMAIL tartalék cím. */
+/** A diszpécserszolgálat közös postafiókja: minden foglalási / lemondási diszpécser-értesítőt megkap. */
+export const DISPATCH_SERVICE_EMAIL = "pannontransfer@pannonguard.hu";
+
+/** Az aktív diszpécser/admin felhasználók címei (ha nincs ilyen, a DISPATCHER_EMAIL tartalék cím) + a diszpécserszolgálat címe. */
 export async function getDispatcherEmailTargets(): Promise<string[]> {
   const db = await getDb();
   const staffUsers = await db
@@ -150,9 +153,17 @@ export async function getDispatcherEmailTargets(): Promise<string[]> {
   const emails = (staffUsers as Array<{ email?: unknown }>)
     .map((user) => user.email)
     .filter((email): email is string => typeof email === "string" && email.includes("@"));
-  return emails.length > 0
-    ? Array.from(new Set(emails))
+  const base = emails.length > 0
+    ? emails
     : [process.env.DISPATCHER_EMAIL || "balogh.sebastian@pannonguard.hu"];
+  // A diszpécserszolgálat közös postafiókja mindig megkapja az értesítőket.
+  const seen = new Set<string>();
+  return [...base, DISPATCH_SERVICE_EMAIL].filter((email) => {
+    const key = email.trim().toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** Nem NI portáloknál: a diszpécserek e-mailt kapnak, ha a partner lemondta a foglalást (az NI-t nem érinti). */

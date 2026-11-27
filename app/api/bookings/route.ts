@@ -15,6 +15,7 @@ import { sendEmail } from "@/lib/email";
 import { buildPortalBookingConfirmation } from "@/lib/portal-booking-emails";
 import {
   buildPortalRecipients,
+  getDispatcherEmailTargets,
   portalEmailParamsFromBooking,
   sendPortalBookingEmails,
 } from "@/lib/portal-notifications";
@@ -32,10 +33,6 @@ import {
 } from "@/lib/ni-notifications";
 
 export const dynamic = "force-dynamic";
-
-interface StaffEmailRecord {
-  email?: string;
-}
 
 const DEFAULT_COMPANY_BY_PORTAL: Record<PartnerPortal, string> = {
   catl: "CATL",
@@ -243,23 +240,7 @@ export async function POST(request: Request) {
     }
 
     const db = await getDb();
-    const staffUsers = await db
-      .collection("staff_users")
-      .find({
-        role: { $in: ["dispatcher", "admin"] },
-        status: "active",
-      })
-      .project({ email: 1, _id: 0 })
-      .toArray();
-    const dispatcherEmails = (staffUsers as StaffEmailRecord[])
-      .map((user) => user.email)
-      .filter((email): email is string => typeof email === "string" && email.includes("@"));
-
-    // Ha a DB-ben nincs aktív dispatcher, használjuk a fallback env emailt
-    const uniqueDispatcherTargets: string[] =
-      dispatcherEmails.length > 0
-        ? Array.from(new Set(dispatcherEmails))
-        : [process.env.DISPATCHER_EMAIL || "balogh.sebastian@pannonguard.hu"];
+    const uniqueDispatcherTargets = await getDispatcherEmailTargets();
 
 
     const dispatcherHtml = buildDispatcherNotificationEmail({
