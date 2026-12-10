@@ -7,6 +7,10 @@ export type PartnerPortalKey =
   | "schaefflermotion"
   | "schaefflerdebrecen"
   | "tama"
+  | "krones"
+  | "keter"
+  | "diehl"
+  | "detka"
   | "ibusz"
   | "ni";
 
@@ -103,6 +107,50 @@ export const PARTNER_PORTAL_BRANDS: Record<PartnerPortalKey, PartnerPortalBrand>
     heroDescription:
       "TAMA Hungary Kft.-specifikus partneroldal a Debrecen, Budapest es Bujfalu kozotti logisztikai vallalati utakhoz.",
     heroHighlights: ["Logisztikai utak", "Ketnyelvu UI", "Hazai utvonalakra szabva"],
+  },
+  krones: {
+    key: "krones",
+    allowedLanguages: DEFAULT_LANGUAGES,
+    navLabel: "Krones Mobility Desk",
+    navSubline: "Krones Corporate Portal",
+    deskLabel: "Krones Booking Desk",
+    heroTitle: "Krones vallalati transzfer desk",
+    heroDescription:
+      "Dedikalt Krones foglalasi felulet kulon partneridentitassal, repteri es vallalati utakra hangolva.",
+    heroHighlights: ["Repteri es vallalati utak", "Ketnyelvu UI", "Partnerenkent kulon mentes"],
+  },
+  keter: {
+    key: "keter",
+    allowedLanguages: DEFAULT_LANGUAGES,
+    navLabel: "Keter Mobility Desk",
+    navSubline: "Keter Corporate Portal",
+    deskLabel: "Keter Booking Desk",
+    heroTitle: "Keter vallalati transzfer desk",
+    heroDescription:
+      "Dedikalt Keter foglalasi felulet kulon partneridentitassal, repteri es vallalati utakra hangolva.",
+    heroHighlights: ["Repteri es vallalati utak", "Ketnyelvu UI", "Partnerenkent kulon mentes"],
+  },
+  diehl: {
+    key: "diehl",
+    allowedLanguages: DEFAULT_LANGUAGES,
+    navLabel: "Diehl Aviation Mobility Desk",
+    navSubline: "Diehl Aviation Corporate Portal",
+    deskLabel: "Diehl Aviation Booking Desk",
+    heroTitle: "Diehl Aviation vallalati transzfer desk",
+    heroDescription:
+      "Dedikalt Diehl Aviation foglalasi felulet kulon partneridentitassal, repteri es vallalati utakra hangolva.",
+    heroHighlights: ["Repteri es vallalati utak", "Ketnyelvu UI", "Partnerenkent kulon mentes"],
+  },
+  detka: {
+    key: "detka",
+    allowedLanguages: DEFAULT_LANGUAGES,
+    navLabel: "DETKA Mobility Desk",
+    navSubline: "DETKA Corporate Portal",
+    deskLabel: "DETKA Booking Desk",
+    heroTitle: "DETKA vallalati transzfer desk",
+    heroDescription:
+      "Dedikalt DETKA foglalasi felulet kulon partneridentitassal, repteri es vallalati utakra hangolva.",
+    heroHighlights: ["Repteri es vallalati utak", "Ketnyelvu UI", "Partnerenkent kulon mentes"],
   },
   ni: {
     key: "ni",

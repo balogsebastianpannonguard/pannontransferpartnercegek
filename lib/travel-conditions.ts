@@ -46,6 +46,28 @@ const PARTNER_TRAVEL_CONDITIONS = {
       end: "22:00",
     },
   },
+  krones: {
+    ...DEFAULT_TRAVEL_CONDITIONS,
+    minAdvanceHours: 3,
+  },
+  keter: {
+    ...DEFAULT_TRAVEL_CONDITIONS,
+    minAdvanceHours: 3,
+  },
+  diehl: {
+    ...DEFAULT_TRAVEL_CONDITIONS,
+    minAdvanceHours: 3,
+  },
+  // DETKA: gyakran 20–50 fős vagy nagyobb csoportok utaznak, ezért nincs kategóriánkénti létszámkorlát
+  // (a 200 csak technikai felső határ az elírások ellen).
+  detka: {
+    ...DEFAULT_TRAVEL_CONDITIONS,
+    minAdvanceHours: 3,
+    maxPax: {
+      standard: 200,
+      executive: 200,
+    },
+  },
   ni: {
     ...DEFAULT_TRAVEL_CONDITIONS,
     minAdvanceHours: 4,

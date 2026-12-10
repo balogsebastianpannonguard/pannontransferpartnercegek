@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import FinalizedLockNotice from "@/app/components/FinalizedLockNotice";
+import AddressRequestNotice from "@/app/components/AddressRequestNotice";
+import { finalizedLockText, isLockedAfterFinalization } from "@/lib/booking-lock";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
@@ -486,7 +489,9 @@ export default function NiBookingsClient() {
         } else {
           addToast(
             "error",
-            msg(json?.message) || tr("A módosítás sikertelen.", "Failed to modify the booking."),
+            json?.locked
+              ? finalizedLockText(language).message
+              : msg(json?.message) || tr("A módosítás sikertelen.", "Failed to modify the booking."),
           );
         }
         return;
@@ -1264,6 +1269,8 @@ export default function NiBookingsClient() {
               {filteredBookings.map((booking) => {
                 const isExpanded = expandedId === booking._id;
                 const canModify = booking.status !== "cancelled" && booking.status !== "completed";
+                // Véglegesítés után (a diszpécser kiküldte a véglegesítő e-mailt) csak lemondani lehet, módosítani nem.
+                const modifyLocked = isLockedAfterFinalization(booking);
                 return (
                   <motion.div
                     key={booking._id}
@@ -1436,15 +1443,20 @@ export default function NiBookingsClient() {
                               <ChevronDown className="w-4 h-4" />
                             )}
                           </button>
+                          <AddressRequestNotice booking={booking} lang={language} />
                           {canModify && (
                             <>
-                              <button
-                                onClick={() => openEditModal(booking)}
-                                className="flex-1 lg:flex-none h-10 px-4 rounded-lg bg-[#41B679]/15 border border-[#41B679]/30 text-[#41B679] hover:bg-[#41B679]/25 hover:border-[#41B679]/50 transition-all inline-flex items-center justify-center gap-1.5 text-sm font-bold"
-                              >
-                                <Edit3 className="w-4 h-4" />
-                                {tr("Módosítás", "Modify")}
-                              </button>
+                              {modifyLocked ? (
+                                <FinalizedLockNotice lang={language} />
+                              ) : (
+                                <button
+                                  onClick={() => openEditModal(booking)}
+                                  className="flex-1 lg:flex-none h-10 px-4 rounded-lg bg-[#41B679]/15 border border-[#41B679]/30 text-[#41B679] hover:bg-[#41B679]/25 hover:border-[#41B679]/50 transition-all inline-flex items-center justify-center gap-1.5 text-sm font-bold"
+                                >
+                                  <Edit3 className="w-4 h-4" />
+                                  {tr("Módosítás", "Modify")}
+                                </button>
+                              )}
                               <button
                                 onClick={() => setCancelModal(booking)}
                                 className="flex-1 lg:flex-none h-10 px-4 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/40 transition-all inline-flex items-center justify-center gap-1.5 text-sm font-bold"

@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/internal/address-request/run",
+      "schedule": "*/10 * * * *"
+    }
+  ]
+}

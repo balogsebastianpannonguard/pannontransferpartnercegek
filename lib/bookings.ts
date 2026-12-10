@@ -4,6 +4,7 @@ import { getTravelConditions, isTimeInOperatingHours } from './travel-conditions
 import { isNiSupervisor } from './ni-notifications';
 import { getPartnerPricing, type PartnerPricing, type PricingVehicle } from './partner-pricing';
 import { sanitizeAdditionalPassengers, type AdditionalPassenger } from './passengers';
+import type { AddressRequestState } from './address-check';
 
 export type PartnerPortal =
   | 'catl'
@@ -12,6 +13,10 @@ export type PartnerPortal =
   | 'schaefflermotion'
   | 'schaefflerdebrecen'
   | 'tama'
+  | 'krones'
+  | 'keter'
+  | 'diehl'
+  | 'detka'
   | 'ibusz'
   | 'ni';
 
@@ -96,6 +101,10 @@ export interface Booking {
   bookingTrackToken?: string;   // Unique token for passenger status/modify page
   trackLinkActive?: boolean;    // Set to false by driver on finalization
   sharedLinkToken?: string;     // The company shared-link token used to create this booking
+  // Pontos cím bekérése (házszám nélküli címnél) – lásd lib/address-request.ts
+  addressRequest?: AddressRequestState;
+  // A diszpécser elfogadta így a címet (a pontos szöveghez kötve)
+  addressOk?: { from?: string; to?: string };
 }
 
 export interface ValidationResult {
@@ -141,6 +150,10 @@ const PARTNER_COMPANY_MATCHERS: Array<{ key: string; patterns: string[] }> = [
   { key: 'schaefflerdebrecen', patterns: ['schaeffler debrecen', 'schaefflerdebrecen', 'schaeffler-debrecen', 'schaeffler'] },
   { key: 'ibusz', patterns: ['ibusz'] },
   { key: 'tama', patterns: ['tama'] },
+  { key: 'krones', patterns: ['krones'] },
+  { key: 'keter', patterns: ['keter'] },
+  { key: 'diehl', patterns: ['diehl'] },
+  { key: 'detka', patterns: ['detka'] },
   { key: 'ni', patterns: [' ni ', 'national instruments', 'ni '] },
 ];
 

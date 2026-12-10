@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { settleAddressRequest } from "@/lib/address-request";
+import { FINALIZED_LOCK_SERVER_MESSAGE, isLockedAfterFinalization } from "@/lib/booking-lock";
 import { sanitizeAdditionalPassengers } from "@/lib/passengers";
 import {
   getCurrentPartnerSession,
@@ -33,7 +35,7 @@ function getRequestOrigin(request: Request): string {
 function getRequestedPortal(request: Request): PartnerPortal | null {
   const portal = request.headers.get("x-partner-portal");
   return portal &&
-    ["catl", "ecoproinnovation", "ecoprobm", "schaefflermotion", "schaefflerdebrecen", "tama", "ibusz", "ni"].includes(portal)
+    ["catl", "ecoproinnovation", "ecoprobm", "schaefflermotion", "schaefflerdebrecen", "tama", "krones", "keter", "diehl", "detka", "ibusz", "ni"].includes(portal)
     ? (portal as PartnerPortal)
     : null;
 }
@@ -163,6 +165,35 @@ export async function PATCH(
       patch.additionalPassengers = extra.passengers;
     }
 
+    // Lezárt, lemondott vagy már folyamatban lévő utat a foglaló a portálról sem módosíthat és nem is mondhat le
+    // (a követési linken ugyanez a szabály) – ilyenkor csak a diszpécser nyúlhat hozzá.
+    if (["completed", "cancelled", "in-progress"].includes(existingBooking.status)) {
+      return NextResponse.json(
+        {
+          success: false,
+          locked: true,
+          message:
+            "Ez a foglalás már nem módosítható (folyamatban van, lezárult vagy le lett mondva). / This booking can no longer be changed (in progress, completed or cancelled).",
+        },
+        { status: 403 }
+      );
+    }
+
+    // Véglegesítés után (a diszpécser kiküldte a véglegesítő e-mailt) az utas/foglaló már csak lemondani tud,
+    // módosítani nem – minden cégnél. Lemondásnál a kérés többi mezőjét figyelmen kívül hagyjuk.
+    if (isLockedAfterFinalization(existingBooking)) {
+      if (patch.status === "cancelled") {
+        for (const key of Object.keys(patch) as (keyof Booking)[]) {
+          if (key !== "status") delete patch[key];
+        }
+      } else {
+        return NextResponse.json(
+          { success: false, locked: true, message: FINALIZED_LOCK_SERVER_MESSAGE },
+          { status: 403 }
+        );
+      }
+    }
+
     if (patch.status !== undefined) {
       if (patch.status !== "cancelled") {
         return NextResponse.json(
@@ -282,6 +313,11 @@ export async function PATCH(
         { success: false, message: "A foglalás módosítása sikertelen." },
         { status: 500 }
       );
+    }
+
+    // Ha fut címbekérés, és a cím most pontos lett, lezárjuk (több emlékeztető nem megy ki).
+    if (patch.fromAddress !== undefined || patch.toAddress !== undefined) {
+      await settleAddressRequest(updatedBooking._id!, "portal", session.email);
     }
 
     if (

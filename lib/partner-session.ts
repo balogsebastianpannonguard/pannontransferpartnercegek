@@ -4,6 +4,10 @@ import { getCurrentEcoproBmSession } from "./ecoprobm-auth";
 import { getCurrentSchaefflerMotionSession } from "./schaefflermotion-auth";
 import { getCurrentSchaefflerDebrecenSession } from "./schaefflerdebrecen-auth";
 import { getCurrentTamaSession } from "./tama-auth";
+import { getCurrentKronesSession } from "./krones-auth";
+import { getCurrentKeterSession } from "./keter-auth";
+import { getCurrentDiehlSession } from "./diehl-auth";
+import { getCurrentDetkaSession } from "./detka-auth";
 import { getCurrentIbuszSession } from "./ibusz-auth";
 import { getCurrentNiSession } from "./ni-auth";
 
@@ -14,6 +18,10 @@ export type PartnerPortal =
   | "schaefflermotion"
   | "schaefflerdebrecen"
   | "tama"
+  | "krones"
+  | "keter"
+  | "diehl"
+  | "detka"
   | "ibusz"
   | "ni";
 
@@ -109,6 +117,55 @@ export async function getCurrentPartnerSessionForPortal(
     };
   }
 
+  if (portal === "krones") {
+    const krones = await getCurrentKronesSession();
+    if (!krones) return null;
+    return {
+      portal: "krones",
+      userId: krones.userId,
+      email: krones.email,
+      requireTwoFactor: krones.requireTwoFactor,
+      twoFactorEnabled: krones.twoFactorEnabled,
+      loginAt: krones.loginAt,
+    };
+  }
+  if (portal === "keter") {
+    const keter = await getCurrentKeterSession();
+    if (!keter) return null;
+    return {
+      portal: "keter",
+      userId: keter.userId,
+      email: keter.email,
+      requireTwoFactor: keter.requireTwoFactor,
+      twoFactorEnabled: keter.twoFactorEnabled,
+      loginAt: keter.loginAt,
+    };
+  }
+  if (portal === "diehl") {
+    const diehl = await getCurrentDiehlSession();
+    if (!diehl) return null;
+    return {
+      portal: "diehl",
+      userId: diehl.userId,
+      email: diehl.email,
+      requireTwoFactor: diehl.requireTwoFactor,
+      twoFactorEnabled: diehl.twoFactorEnabled,
+      loginAt: diehl.loginAt,
+    };
+  }
+  if (portal === "detka") {
+    const detka = await getCurrentDetkaSession();
+    if (!detka) return null;
+    return {
+      portal: "detka",
+      userId: detka.userId,
+      email: detka.email,
+      requireTwoFactor: detka.requireTwoFactor,
+      twoFactorEnabled: detka.twoFactorEnabled,
+      loginAt: detka.loginAt,
+    };
+  }
+
   if (portal === "ibusz") {
     const ibusz = await getCurrentIbuszSession();
     if (!ibusz) return null;
@@ -144,6 +201,10 @@ export async function getCurrentPartnerSession(): Promise<PartnerSession | null>
     (await getCurrentPartnerSessionForPortal("schaefflermotion")) ||
     (await getCurrentPartnerSessionForPortal("schaefflerdebrecen")) ||
     (await getCurrentPartnerSessionForPortal("tama")) ||
+    (await getCurrentPartnerSessionForPortal("krones")) ||
+    (await getCurrentPartnerSessionForPortal("keter")) ||
+    (await getCurrentPartnerSessionForPortal("diehl")) ||
+    (await getCurrentPartnerSessionForPortal("detka")) ||
     (await getCurrentPartnerSessionForPortal("ibusz")) ||
     (await getCurrentPartnerSessionForPortal("ni"))
   );

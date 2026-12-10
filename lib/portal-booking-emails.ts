@@ -2,6 +2,10 @@ import { buildCatlBookingConfirmationEmail } from "@/lib/catl-email-layout";
 import type { BookingLanguage } from "@/lib/portal-language";
 import type { PortalEmailVariant } from "@/lib/portal-email-variants";
 import { buildBookingConfirmationEmail as buildTama } from "@/lib/tama-email-layout";
+import { buildBookingConfirmationEmail as buildKrones } from "@/lib/krones-email-layout";
+import { buildBookingConfirmationEmail as buildKeter } from "@/lib/keter-email-layout";
+import { buildBookingConfirmationEmail as buildDiehl } from "@/lib/diehl-email-layout";
+import { buildBookingConfirmationEmail as buildDetka } from "@/lib/detka-email-layout";
 import { buildBookingConfirmationEmail as buildEcoproInnovation } from "@/lib/ecoproinnovation-email-layout";
 import { buildBookingConfirmationEmail as buildEcoproBm } from "@/lib/ecoprobm-email-layout";
 import { buildBookingConfirmationEmail as buildSchaefflerMotion } from "@/lib/schaefflermotion-email-layout";
@@ -43,6 +47,14 @@ export function buildPortalBookingConfirmation(
       return buildCatlBookingConfirmationEmail(params);
     case "tama":
       return buildTama(params);
+    case "krones":
+      return buildKrones(params);
+    case "keter":
+      return buildKeter(params);
+    case "diehl":
+      return buildDiehl(params);
+    case "detka":
+      return buildDetka(params);
     case "ecoproinnovation":
       return buildEcoproInnovation(params);
     case "ecoprobm":

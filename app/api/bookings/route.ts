@@ -41,6 +41,10 @@ const DEFAULT_COMPANY_BY_PORTAL: Record<PartnerPortal, string> = {
   schaefflermotion: "Schaeffler Motion",
   schaefflerdebrecen: "Schaeffler Debrecen",
   tama: "TAMA Hungary Kft.",
+  krones: "Krones",
+  keter: "Keter",
+  diehl: "Diehl Aviation",
+  detka: "DETKA",
   ibusz: "IBUSZ Hungary Kft.",
   ni: "National Instruments",
 };
@@ -48,7 +52,7 @@ const DEFAULT_COMPANY_BY_PORTAL: Record<PartnerPortal, string> = {
 function getRequestedPortal(request: Request): PartnerPortal | null {
   const portal = request.headers.get("x-partner-portal");
   return portal &&
-    ["catl", "ecoproinnovation", "ecoprobm", "schaefflermotion", "schaefflerdebrecen", "tama", "ibusz", "ni"].includes(portal)
+    ["catl", "ecoproinnovation", "ecoprobm", "schaefflermotion", "schaefflerdebrecen", "tama", "krones", "keter", "diehl", "detka", "ibusz", "ni"].includes(portal)
     ? (portal as PartnerPortal)
     : null;
 }

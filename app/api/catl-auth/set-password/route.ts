@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { applyPasswordReset } from "@/lib/partner-password-reset";
 import { sendEmail } from "@/lib/email";
 import { setCatlPasswordByInvite } from "@/lib/catl-auth";
 import {
@@ -83,7 +84,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const res = await setCatlPasswordByInvite(token, password);
+    // Jelszócsere (aktív fiók): új jelszó, az aktiválás és a 2FA érintetlen marad.
+    const resetRes = await applyPasswordReset("catl_portal_users", token, password);
+    const isPasswordReset = resetRes.matched;
+    const res: { success: boolean; message?: string; user?: any } = resetRes.matched
+      ? resetRes.ok
+        ? { success: true, user: resetRes.user }
+        : { success: false, message: resetRes.message }
+      : await setCatlPasswordByInvite(token, password);
     if (!res.success || !res.user) {
       return NextResponse.json(
         { success: false, message: res.message || "Password setup failed." },
@@ -92,7 +100,7 @@ export async function POST(request: Request) {
     }
 
     const userId = res.user._id as ObjectId;
-    const require2FA = !!res.user.requireTwoFactor;
+    const require2FA = !isPasswordReset && !!res.user.requireTwoFactor;
 
     // 1) Magic login token (emailben küldött egyedi link)
     const { raw: magicRaw } = await rotateMagicLoginToken(userId);

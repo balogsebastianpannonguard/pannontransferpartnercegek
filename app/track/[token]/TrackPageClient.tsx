@@ -22,7 +22,10 @@ import {
   Ban,
   ShieldCheck,
   X,
+  Lock,
 } from "lucide-react";
+import { finalizedLockText } from "@/lib/booking-lock";
+import AddressRequestNotice from "@/app/components/AddressRequestNotice";
 
 interface Props {
   token: string;
@@ -49,7 +52,10 @@ interface TrackedBooking {
   assignedDriverName?: string;
   assignedVehicleName?: string;
   trackLinkActive: boolean;
+  /** A diszpécser már kiküldte a véglegesítő e-mailt → csak lemondható, nem módosítható. */
+  modificationLocked?: boolean;
   language?: "hu" | "en";
+  addressRequest?: { status: "active"; token: string };
 }
 
 const LANGUAGE_STORAGE_KEY = "catl_lang";
@@ -188,7 +194,11 @@ export default function TrackPageClient({ token }: Props) {
       } else if (json?.errors) {
         setEditErrors(Array.isArray(json.errors) ? json.errors : []);
       } else {
-        setEditErrors([msg(json?.message) || tr("A módosítás sikertelen.", "Failed to submit the change request.")]);
+        setEditErrors([
+          json?.locked
+            ? finalizedLockText(effectiveLanguage).message
+            : msg(json?.message) || tr("A módosítás sikertelen.", "Failed to submit the change request."),
+        ]);
       }
     } catch {
       setEditErrors([tr("Hálózati hiba történt.", "A network error occurred.")]);
@@ -422,7 +432,23 @@ export default function TrackPageClient({ token }: Props) {
               )}
             </div>
 
-            {canEdit ? (
+            <AddressRequestNotice booking={booking} lang={effectiveLanguage} className="w-full !h-12 !rounded-xl !text-sm" />
+
+            {canEdit && booking.modificationLocked ? (
+              <div className="pt-4 border-t border-slate-800 space-y-4">
+                <div className="flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[13px] leading-relaxed text-amber-200">
+                  <Lock className="mt-0.5 w-4 h-4 shrink-0" />
+                  <span>{finalizedLockText(effectiveLanguage).message}</span>
+                </div>
+                <button
+                  onClick={() => setCancelOpen(true)}
+                  className="w-full py-3.5 px-5 rounded-xl bg-red-500/10 border border-red-500/25 hover:bg-red-500/20 text-red-400 font-bold text-sm tracking-wider uppercase transition-all duration-300 flex items-center justify-center gap-2"
+                >
+                  <Ban className="w-4 h-4" />
+                  {tr("Foglalás lemondása", "Cancel booking")}
+                </button>
+              </div>
+            ) : canEdit ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
                 <button
                   onClick={openEdit}

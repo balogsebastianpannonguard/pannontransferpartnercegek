@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { findUserByPasswordResetToken } from "@/lib/partner-password-reset";
 import { findTamaUserByInviteToken } from "@/lib/tama-portal-users";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,21 @@ export async function POST(request: Request) {
         { success: false, message: "Hiányzó token." },
         { status: 400 }
       );
+    }
+
+    // 0) Jelszócsere-link (aktív fiók): a fiók aktív marad, csak új jelszót kell választani.
+    const resetUser = await findUserByPasswordResetToken("tama_portal_users", rawToken);
+    if (resetUser) {
+      return NextResponse.json({
+        success: true,
+        email: resetUser.email,
+        requireTwoFactor: false,
+        alreadyActivated: false,
+        inviteExpiresAt: resetUser.passwordResetExpiresAt,
+        expiredButActivated: false,
+        passwordReset: true,
+        hint: null,
+      });
     }
 
     // 1) Valid (non-expired) token first

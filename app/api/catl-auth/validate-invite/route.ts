@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { findUserByPasswordResetToken } from "@/lib/partner-password-reset";
 import { findCatlUserByInviteToken, hashToken, CATL_SHARED_DB_NAME } from "@/lib/catl-portal-users";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,21 @@ export async function POST(request: Request) {
     console.log("Raw token:", peek);
     console.log("SHA256 hash:", hashPreview);
     // =========================================================================
+
+    // 0) Jelszócsere-link (aktív fiók): a fiók aktív marad, csak új jelszót kell választani.
+    const resetUser = await findUserByPasswordResetToken("catl_portal_users", rawToken);
+    if (resetUser) {
+      return NextResponse.json({
+        success: true,
+        email: resetUser.email,
+        requireTwoFactor: false,
+        alreadyActivated: false,
+        inviteExpiresAt: resetUser.passwordResetExpiresAt,
+        expiredButActivated: false,
+        passwordReset: true,
+        hint: null,
+      });
+    }
 
     // 1) Valid (non-expired) token first
     let user = await findCatlUserByInviteToken(rawToken);

@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import FinalizedLockNotice from "@/app/components/FinalizedLockNotice";
+import AddressRequestNotice from "@/app/components/AddressRequestNotice";
+import { finalizedLockText, isLockedAfterFinalization } from "@/lib/booking-lock";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
@@ -483,7 +486,7 @@ export default function TamaBookingsClient() {
             ),
           );
         } else {
-          const msg = json?.message ? translateServerMessage(json.message, lang) : t("toastUpdateFailed");
+          const msg = json?.locked ? finalizedLockText(lang).message : json?.message ? translateServerMessage(json.message, lang) : t("toastUpdateFailed");
           setEditGeneral([msg]);
           addToast("error", msg);
         }
@@ -913,6 +916,8 @@ export default function TamaBookingsClient() {
               {filteredBookings.map((booking, index) => {
                 const isExpanded = expandedId === booking._id;
                 const canModify = booking.status !== "cancelled" && booking.status !== "completed";
+                // Véglegesítés után (a diszpécser kiküldte a véglegesítő e-mailt) csak lemondani lehet, módosítani nem.
+                const modifyLocked = isLockedAfterFinalization(booking);
                 const driver = booking.assignedDriverName || booking.driverName;
                 const vehicle = booking.assignedVehicleName || booking.vehicleName;
                 const trackActive = !!booking.bookingTrackToken && booking.trackLinkActive !== false;
@@ -1036,15 +1041,20 @@ export default function TamaBookingsClient() {
                             {isExpanded ? t("hideDetails") : t("details")}
                             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                           </button>
+                          <AddressRequestNotice booking={booking} lang={lang} />
                           {canModify && (
                             <>
-                              <button
-                                onClick={() => openEditModal(booking)}
-                                className="flex-1 lg:flex-none h-10 px-4 rounded-full bg-[#EAF1D3] border border-[#CFDDA0] text-[#3E560C] hover:bg-[#DDE8B8] transition-all inline-flex items-center justify-center gap-1.5 text-sm font-bold"
-                              >
-                                <Edit3 className="w-4 h-4" />
-                                {t("modify")}
-                              </button>
+                              {modifyLocked ? (
+                                <FinalizedLockNotice lang={lang} />
+                              ) : (
+                                <button
+                                  onClick={() => openEditModal(booking)}
+                                  className="flex-1 lg:flex-none h-10 px-4 rounded-full bg-[#EAF1D3] border border-[#CFDDA0] text-[#3E560C] hover:bg-[#DDE8B8] transition-all inline-flex items-center justify-center gap-1.5 text-sm font-bold"
+                                >
+                                  <Edit3 className="w-4 h-4" />
+                                  {t("modify")}
+                                </button>
+                              )}
                               <button
                                 onClick={() => setCancelModal(booking)}
                                 className="flex-1 lg:flex-none h-10 px-4 rounded-full bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition-all inline-flex items-center justify-center gap-1.5 text-sm font-bold"

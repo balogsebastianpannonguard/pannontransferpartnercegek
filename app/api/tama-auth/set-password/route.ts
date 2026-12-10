@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { applyPasswordReset } from "@/lib/partner-password-reset";
 import { sendEmail } from "@/lib/email";
 import { setTamaPasswordByInvite } from "@/lib/tama-auth";
 import {
@@ -26,7 +27,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const res = await setTamaPasswordByInvite(token, password);
+    // Jelszócsere (aktív fiók): új jelszó, az aktiválás és a 2FA érintetlen marad.
+    const resetRes = await applyPasswordReset("tama_portal_users", token, password);
+    const isPasswordReset = resetRes.matched;
+    const res: { success: boolean; message?: string; user?: any } = resetRes.matched
+      ? resetRes.ok
+        ? { success: true, user: resetRes.user }
+        : { success: false, message: resetRes.message }
+      : await setTamaPasswordByInvite(token, password);
     if (!res.success || !res.user) {
       return NextResponse.json(
         { success: false, message: res.message || "Jelszó beállítás sikertelen." },
@@ -35,7 +43,7 @@ export async function POST(request: Request) {
     }
 
     const userId = res.user._id as ObjectId;
-    const require2FA = !!res.user.requireTwoFactor;
+    const require2FA = !isPasswordReset && !!res.user.requireTwoFactor;
 
     // 1) Magic login token (emailben küldött egyedi link)
     const { raw: magicRaw } = await rotateMagicLoginToken(userId);

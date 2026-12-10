@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { settleAddressRequest } from "@/lib/address-request";
+import { FINALIZED_LOCK_SERVER_MESSAGE, isLockedAfterFinalization } from "@/lib/booking-lock";
 import {
   getBookingByTrackToken,
   updateBooking,
@@ -75,7 +77,13 @@ function toPublicBooking(booking: Booking) {
     assignedDriverName: booking.assignedDriverName,
     assignedVehicleName: booking.assignedVehicleName,
     trackLinkActive: booking.trackLinkActive !== false,
+    modificationLocked: isLockedAfterFinalization(booking),
     language: booking.language,
+    // Futó címbekérésnél a követési oldalról is megnyitható a címmegadó oldal.
+    addressRequest:
+      booking.addressRequest?.status === "active"
+        ? { status: "active" as const, token: booking.addressRequest.token }
+        : undefined,
   };
 }
 
@@ -133,6 +141,21 @@ export async function PATCH(
       if (ALLOWED_PATCH_FIELDS.includes(key as AllowedPatchField)) {
         const typedKey = key as AllowedPatchField;
         patch[typedKey] = body[typedKey];
+      }
+    }
+
+    // Véglegesítés után (a diszpécser kiküldte a véglegesítő e-mailt) az utas/foglaló már csak lemondani tud,
+    // módosítani nem – minden cégnél. Lemondásnál a kérés többi mezőjét figyelmen kívül hagyjuk.
+    if (isLockedAfterFinalization(existingBooking)) {
+      if (patch.status === "cancelled") {
+        for (const key of Object.keys(patch) as (keyof Booking)[]) {
+          if (key !== "status") delete patch[key];
+        }
+      } else {
+        return NextResponse.json(
+          { success: false, locked: true, message: FINALIZED_LOCK_SERVER_MESSAGE },
+          { status: 403 }
+        );
       }
     }
 
@@ -207,6 +230,11 @@ export async function PATCH(
 
     if (!updatedBooking) {
       return NextResponse.json({ success: false, message: "A foglalás módosítása sikertelen." }, { status: 500 });
+    }
+
+    // Ha fut címbekérés, és a cím most pontos lett, lezárjuk (több emlékeztető nem megy ki).
+    if (patch.fromAddress !== undefined || patch.toAddress !== undefined) {
+      await settleAddressRequest(updatedBooking._id!, "track", actor);
     }
 
     if (patch.status === "cancelled" && updatedBooking.portal === "ni") {
