@@ -1,5 +1,6 @@
 import type { PortalBookingEmailParams } from "@/lib/portal-booking-emails";
 import { portalEmailVariant } from "@/lib/portal-email-variants";
+import { contactBlockHtml } from "@/lib/email-contact-footer";
 
 export const CATL_CONTACT = {
   name: "Balog Sebastian Máté",
@@ -88,17 +89,7 @@ ${logos}
 ${opts.bodyHtml}
 </td></tr>
 <tr><td style="padding:0 40px 38px 40px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #E2E8F0;"><tr><td style="padding-top:24px;">
-<div style="font-size:10px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:#94A3B8; margin-bottom:12px;">Your contact</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="46" valign="top" style="width:46px;"><div style="width:46px; height:46px; line-height:46px; text-align:center; background:#0B1220; border-radius:23px; color:#FFFFFF; font-size:16px; font-weight:700;">BS</div></td>
-<td valign="top" style="padding-left:14px; font-size:13px; line-height:1.65; color:#475569;">
-<div style="font-size:15px; font-weight:700; color:#0F172A;">Balog Sebastian M&aacute;t&eacute;</div>
-<div>${CATL_CONTACT.role}</div>
-<div><a href="mailto:${CATL_CONTACT.email}" style="color:#0047BA; text-decoration:none;">${CATL_CONTACT.email}</a></div>
-<div><a href="tel:${CATL_CONTACT.phoneHref}" style="color:#0047BA; text-decoration:none;">${CATL_CONTACT.phone}</a></div>
-</td></tr></table>
-</td></tr></table>
+${contactBlockHtml({ lang: "en", accent: "#0047BA", badgeBg: "#0B1220", badgeFg: "#FFFFFF", ink: "#0F172A", muted: "#475569", label: "#94A3B8", line: "#E2E8F0", topBorder: true })}
 </td></tr>
 <tr><td bgcolor="#F8FAFC" style="padding:24px 40px; border-top:1px solid #E2E8F0;">
 <p style="margin:0; font-size:11px; line-height:1.7; color:#94A3B8; text-align:center;">

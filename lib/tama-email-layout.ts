@@ -1,5 +1,6 @@
 import type { PortalBookingEmailParams } from "@/lib/portal-booking-emails";
 import { portalEmailVariant } from "@/lib/portal-email-variants";
+import { contactBlockHtml } from "@/lib/email-contact-footer";
 
 /* ------------------------------------------------------------------ */
 /*  TAMA arculatú, e-mail-kliens-biztos (táblázatos) sablonok           */
@@ -45,19 +46,19 @@ export function tamaEmailInfoRow(left: { label: string; value: string }, right: 
 }
 
 function contactBlock(lang: Lang, bilingual = false) {
-  const label = bilingual ? "Az Ön kapcsolattartója · Your contact" : lang === "hu" ? "Az Ön kapcsolattartója" : "Your contact";
-  const role = bilingual ? "Fejlesztő / Developer, Pannon Transfer" : lang === "hu" ? TAMA_CONTACT.roleHu : TAMA_CONTACT.roleEn;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #EEE5C6;"><tr><td style="padding-top:22px;">
-<div style="font-family:${SANS}; font-size:10px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:#8B917D; margin-bottom:12px;">${label}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="46" valign="top" style="width:46px;"><div style="width:46px; height:46px; line-height:46px; text-align:center; background:#4B6A0E; border-radius:23px; color:#FFFFFF; font-family:${SANS}; font-size:16px; font-weight:700;">BS</div></td>
-<td valign="top" style="padding-left:14px; font-family:${SANS}; font-size:13px; line-height:1.65; color:#5B6450;">
-<div style="font-size:15px; font-weight:700; color:#26301B;">${esc(TAMA_CONTACT.name)}</div>
-<div>${esc(role)}</div>
-<div><a href="mailto:${TAMA_CONTACT.email}" style="color:#4B6A0E; text-decoration:none;">${TAMA_CONTACT.email}</a></div>
-<div><a href="tel:${TAMA_CONTACT.phoneHref}" style="color:#4B6A0E; text-decoration:none;">${TAMA_CONTACT.phone}</a></div>
-</td></tr></table>
-</td></tr></table>`;
+  // Egységes kapcsolat: elöl a diszpécser, utána a technikai segítség.
+  return contactBlockHtml({
+    lang: bilingual ? "both" : lang,
+    accent: "#4B6A0E",
+    badgeBg: "#26301B",
+    badgeFg: "#FFFFFF",
+    ink: "#26301B",
+    muted: "#5B6450",
+    label: "#8B917D",
+    line: "#EEE5C6",
+    font: SANS,
+    topBorder: true,
+  });
 }
 
 /**

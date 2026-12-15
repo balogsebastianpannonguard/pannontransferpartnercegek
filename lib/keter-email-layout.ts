@@ -1,5 +1,6 @@
 import type { PortalBookingEmailParams } from "@/lib/portal-booking-emails";
 import { portalEmailVariant } from "@/lib/portal-email-variants";
+import { contactBlockHtml } from "@/lib/email-contact-footer";
 
 /* ------------------------------------------------------------------ */
 /*  Keter arculatú, e-mail-kliens-biztos (táblázatos) sablonok           */
@@ -44,19 +45,19 @@ export function keterEmailInfoRow(left: { label: string; value: string }, right:
 }
 
 function contactBlock(lang: Lang, bilingual = false) {
-  const label = bilingual ? "Az Ön kapcsolattartója · Your contact" : lang === "hu" ? "Az Ön kapcsolattartója" : "Your contact";
-  const role = bilingual ? "Fejlesztő / Developer, Pannon Transfer" : lang === "hu" ? KETER_CONTACT.roleHu : KETER_CONTACT.roleEn;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #F6DDDE;"><tr><td style="padding-top:22px;">
-<div style="font-family:${SANS}; font-size:10px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:#8E8F9E; margin-bottom:12px;">${label}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="46" valign="top" style="width:46px;"><div style="width:46px; height:46px; line-height:46px; text-align:center; background:#B5121B; border-radius:23px; color:#FFFFFF; font-family:${SANS}; font-size:16px; font-weight:700;">BS</div></td>
-<td valign="top" style="padding-left:14px; font-family:${SANS}; font-size:13px; line-height:1.65; color:#54566A;">
-<div style="font-size:15px; font-weight:700; color:#1B1E34;">${esc(KETER_CONTACT.name)}</div>
-<div>${esc(role)}</div>
-<div><a href="mailto:${KETER_CONTACT.email}" style="color:#B5121B; text-decoration:none;">${KETER_CONTACT.email}</a></div>
-<div><a href="tel:${KETER_CONTACT.phoneHref}" style="color:#B5121B; text-decoration:none;">${KETER_CONTACT.phone}</a></div>
-</td></tr></table>
-</td></tr></table>`;
+  // Egységes kapcsolat: elöl a diszpécser, utána a technikai segítség.
+  return contactBlockHtml({
+    lang: bilingual ? "both" : lang,
+    accent: "#B5121B",
+    badgeBg: "#1B1E34",
+    badgeFg: "#FFFFFF",
+    ink: "#1B1E34",
+    muted: "#54566A",
+    label: "#8E8F9E",
+    line: "#F6DDDE",
+    font: SANS,
+    topBorder: true,
+  });
 }
 
 /**

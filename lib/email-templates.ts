@@ -1,3 +1,4 @@
+import { contactBlockHtml } from "@/lib/email-contact-footer";
 import { buildAdditionalPassengersHtml } from './passengers-email';
 import type { AdditionalPassenger } from './passengers';
 
@@ -828,7 +829,7 @@ ${en ? `Booking confirmation. Route: ${fromAddress} - ${toAddress}, Time: ${pick
             <!-- HEADER SECTION -->
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
               <tr>
-                <td style="padding:40px 32px; background:linear-gradient(135deg, #0B172D 0%, #163669 100%);">
+                <td bgcolor="#0B172D" style="padding:40px 32px; background-color:#0B172D; background-image:linear-gradient(135deg, #0B172D 0%, #163669 100%);">
                   
                   <!-- Tags -->
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
@@ -840,15 +841,15 @@ ${en ? `Booking confirmation. Route: ${fromAddress} - ${toAddress}, Time: ${pick
                     </tr>
                   </table>
                   
-                  <div style="display:inline-block; padding:6px 12px; margin-bottom:16px; border-radius:999px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#E2E8F0;">
+                  <div style="display:inline-block; padding:6px 12px; margin-bottom:16px; border-radius:999px; background:#22324F; border:1px solid #3A4D72; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#FFFFFF;">
                     ${en ? 'BOOKING RECORDED · AWAITING APPROVAL' : 'FOGLALÁS RÖGZÍTVE · JÓVÁHAGYÁSRA VÁR'}
                   </div>
                   
-                  <h1 style="margin:0 0 16px 0; font-size:28px; line-height:1.2; color:#FFFFFF; font-weight:800;">
+                  <h1 style="margin:0 0 16px 0; font-size:32px; line-height:1.15; color:#FFFFFF; font-weight:800; letter-spacing:-0.3px;">
                     ${en ? 'Booking confirmation' : 'Foglalás visszaigazolása'}
                   </h1>
                   
-                  <p style="margin:0 0 32px 0; font-size:15px; line-height:1.6; color:#CBD5E1;">
+                  <p style="margin:0 0 32px 0; font-size:16px; line-height:1.65; color:#F1F5F9;">
                     ${userEmail === travelerEmail
                       ? (en
                         ? `Dear ${travelerName}, thank you for your booking. Your travel request has been recorded by the Pannon Transfer system, and our dispatcher will finalise it shortly.`
@@ -862,15 +863,15 @@ ${en ? `Booking confirmation. Route: ${fromAddress} - ${toAddress}, Time: ${pick
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                     <tr>
                       <td width="48%" style="padding-right:8px;">
-                        <div style="background:rgba(255,255,255,0.08); border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.1);">
-                          <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#94A3B8; margin-bottom:6px;">${en ? 'Booking code' : 'Foglalás kód'}</div>
-                          <div style="font-size:14px; font-weight:600; color:#60A5FA; word-break:break-all;">#${bookingCode}</div>
+                        <div style="background:#1C2B47; border-radius:16px; padding:16px; border:1px solid #2F4164;">
+                          <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#B6C2D6; margin-bottom:6px;">${en ? 'Booking code' : 'Foglalás kód'}</div>
+                          <div style="font-size:20px; font-weight:800; color:#FFFFFF; letter-spacing:0.5px; word-break:break-all;">#${bookingCode}</div>
                         </div>
                       </td>
                       <td width="48%" style="padding-left:8px;">
-                        <div style="background:rgba(255,255,255,0.08); border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.1);">
-                          <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#94A3B8; margin-bottom:6px;">${en ? 'Service' : 'Szolgáltatás'}</div>
-                          <div style="font-size:14px; font-weight:600; color:#FFFFFF;">${transferTypeLabel}</div>
+                        <div style="background:#1C2B47; border-radius:16px; padding:16px; border:1px solid #2F4164;">
+                          <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#B6C2D6; margin-bottom:6px;">${en ? 'Service' : 'Szolgáltatás'}</div>
+                          <div style="font-size:20px; font-weight:800; color:#4ADE80; letter-spacing:0.5px;">${transferTypeLabel}</div>
                         </div>
                       </td>
                     </tr>
@@ -893,18 +894,18 @@ ${en ? `Booking confirmation. Route: ${fromAddress} - ${toAddress}, Time: ${pick
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                       <tr>
                         <td width="50%" valign="top" style="padding-right:16px;">
-                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#94A3B8; margin-bottom:4px;">${en ? 'Date' : 'Dátum'}</div>
-                          <div style="font-size:15px; font-weight:700; color:#0F172A; margin-bottom:16px;">${pickupDate}</div>
+                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#64748B; margin-bottom:4px;">${en ? 'Date' : 'Dátum'}</div>
+                          <div style="font-size:18px; font-weight:800; color:#0F172A; margin-bottom:16px;">${pickupDate}</div>
                           
-                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#94A3B8; margin-bottom:4px;">${en ? 'Time' : 'Időpont'}</div>
-                          <div style="font-size:18px; font-weight:800; color:#16A34A;">${pickupTime}</div>
+                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#64748B; margin-bottom:4px;">${en ? 'Time' : 'Időpont'}</div>
+                          <div style="font-size:26px; font-weight:800; color:#15803D; line-height:1.1;">${pickupTime}</div>
                         </td>
                         <td width="50%" valign="top" style="padding-left:16px; border-left:1px solid #E2E8F0;">
-                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#94A3B8; margin-bottom:4px;">${en ? 'Departure' : 'Indulás'}</div>
-                          <div style="font-size:14px; font-weight:600; color:#0F172A; margin-bottom:12px; line-height:1.4;">${fromAddress}</div>
+                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#64748B; margin-bottom:4px;">${en ? 'Departure' : 'Indulás'}</div>
+                          <div style="font-size:15px; font-weight:700; color:#0F172A; margin-bottom:12px; line-height:1.4;">${fromAddress}</div>
                           
-                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#94A3B8; margin-bottom:4px;">${en ? 'Arrival' : 'Érkezés'}</div>
-                          <div style="font-size:14px; font-weight:600; color:#0F172A; line-height:1.4;">${toAddress}</div>
+                          <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#64748B; margin-bottom:4px;">${en ? 'Arrival' : 'Érkezés'}</div>
+                          <div style="font-size:15px; font-weight:700; color:#0F172A; line-height:1.4;">${toAddress}</div>
                           ${flightNumber ? `<div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#64748B; margin-top:12px; margin-bottom:4px;">${en ? 'Flight number' : 'Flight number / Járatszám'}</div><div style="font-size:15px; font-weight:800; color:#0F172A;">✈ ${flightNumber}</div>` : ''}
                         </td>
                       </tr>
@@ -967,7 +968,7 @@ ${en ? `Booking confirmation. Route: ${fromAddress} - ${toAddress}, Time: ${pick
                   ` : ''}
 
                   <!-- Support box -->
-                  <div style="background:#0F172A; border-radius:16px; padding:20px; color:#F8FAFC;">
+                  <div style="background:#0F172A; border-radius:16px; padding:20px; color:#F8FAFC; margin-bottom:28px;">
                     <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#4ADE80; margin-bottom:8px;">
                       ${en ? 'Next steps' : 'További teendők'}
                     </div>
@@ -976,13 +977,15 @@ ${en ? `Booking confirmation. Route: ${fromAddress} - ${toAddress}, Time: ${pick
                     </div>
                   </div>
                   
+                  ${contactBlockHtml({ lang: en ? 'en' : 'hu', accent: '#15803D', badgeBg: '#0B172D', badgeFg: '#FFFFFF', ink: '#0F172A', muted: '#475569', label: '#64748B', line: '#E2E8F0', topBorder: true })}
+
                 </td>
               </tr>
               
               <!-- FOOTER SECTION -->
               <tr>
                 <td bgcolor="#F8FAFC" style="padding:24px 32px; border-top:1px solid #E2E8F0; text-align:center;">
-                  <p style="margin:0; font-size:11px; line-height:1.6; color:#94A3B8;">
+                  <p style="margin:0; font-size:12px; line-height:1.6; color:#64748B;">
                     ${en ? 'This message was sent by the Pannon Transfer NI | Emerson Portal system.' : 'Ezt az üzenetet a Pannon Transfer NI | Emerson Portál rendszere küldte.'}<br>
                     ${en ? 'Kind regards, the Pannon Transfer team' : 'Üdvözlettel, Pannon Transfer csapata'}<br>
                     © ${new Date().getFullYear()} Pannon Transfer. ${en ? 'All rights reserved.' : 'Minden jog fenntartva.'}
@@ -1048,7 +1051,7 @@ export function buildStatusUpdateEmail(params: {
 <tr><td style="padding-bottom:14px;text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94A3B8;font-weight:700;">Pannon Transfer · Foglalás frissítés</td></tr>
 <tr><td style="background:#FFFFFF;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(15,23,42,0.08);">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-<tr><td style="background:linear-gradient(135deg,#0B172D 0%,#163669 100%);padding:32px;">
+<tr><td bgcolor="#0B172D" style="background-color:#0B172D; background-image:linear-gradient(135deg, #0B172D 0%, #163669 100%);padding:32px;">
 <p style="margin:0 0 10px;font-size:11px;font-weight:700;color:#94A3B8;letter-spacing:2px;text-transform:uppercase;">FOGLALÁS STÁTUSZVÁLTOZÁS</p>
 <p style="margin:0 0 16px;font-size:26px;font-weight:800;color:#FFFFFF;">Kedves ${travelerName}!</p>
 <p style="margin:0;font-size:14px;line-height:1.6;color:#CBD5E1;">Foglalása státusza megváltozott. Az alábbi részletekben tájékoztatjuk az aktuális helyzetről.</p>
@@ -1179,7 +1182,7 @@ ${en ? `Booking cancelled. Route: ${fromAddress} - ${toAddress}, Time: ${pickupD
           <td style="background:#FFFFFF; border-radius:24px; overflow:hidden; box-shadow:0 12px 40px rgba(15,23,42,0.08);">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
               <tr>
-                <td style="padding:40px 32px; background:linear-gradient(135deg, #0B172D 0%, #163669 100%);">
+                <td bgcolor="#0B172D" style="padding:40px 32px; background-color:#0B172D; background-image:linear-gradient(135deg, #0B172D 0%, #163669 100%);">
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
                     <tr>
                       <td bgcolor="#FEE2E2" style="padding:8px 16px; border-radius:12px;">
@@ -1204,13 +1207,13 @@ ${en ? `Booking cancelled. Route: ${fromAddress} - ${toAddress}, Time: ${pickupD
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                     <tr>
                       <td width="48%" style="padding-right:8px;">
-                        <div style="background:rgba(255,255,255,0.08); border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.1);">
+                        <div style="background:#1C2B47; border-radius:16px; padding:16px; border:1px solid #2F4164;">
                           <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#94A3B8; margin-bottom:6px;">${en ? 'Booking code' : 'Foglalás kód'}</div>
                           <div style="font-size:14px; font-weight:600; color:#FCA5A5; word-break:break-all; text-decoration:line-through;">#${bookingCode}</div>
                         </div>
                       </td>
                       <td width="48%" style="padding-left:8px;">
-                        <div style="background:rgba(255,255,255,0.08); border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.1);">
+                        <div style="background:#1C2B47; border-radius:16px; padding:16px; border:1px solid #2F4164;">
                           <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#94A3B8; margin-bottom:6px;">${en ? 'Service' : 'Szolgáltatás'}</div>
                           <div style="font-size:14px; font-weight:600; color:#FFFFFF;">${transferTypeLabel}</div>
                         </div>

@@ -1,5 +1,6 @@
 import type { PortalBookingEmailParams } from "@/lib/portal-booking-emails";
 import { portalEmailVariant } from "@/lib/portal-email-variants";
+import { contactBlockHtml } from "@/lib/email-contact-footer";
 
 /* Ecopro Innovation e-mail identity: bright, airy, EcoPro blue → cyan. Table-based, client-safe. */
 
@@ -77,18 +78,11 @@ ${sec.html}`,
     .join("\n");
 }
 
-function contactBlock(label: string, role: string) {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #DCEBF7;"><tr><td style="padding-top:22px;">
-<div style="font-size:10px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:#7A93AB; margin-bottom:12px;">${esc(label)}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="46" valign="top" style="width:46px;"><div style="width:46px; height:46px; line-height:46px; text-align:center; background:#0B3F8F; border-radius:23px; color:#FFFFFF; font-size:15px; font-weight:700;">BS</div></td>
-<td valign="top" style="padding-left:14px; font-size:13px; line-height:1.65; color:#475569;">
-<div style="font-size:15px; font-weight:700; color:#0B2540;">${esc(ECO_CONTACT.name)}</div>
-<div>${esc(role)}</div>
-<div><a href="mailto:${ECO_CONTACT.email}" style="color:#0E86D4; text-decoration:none;">${ECO_CONTACT.email}</a></div>
-<div><a href="tel:${ECO_CONTACT.phoneHref}" style="color:#0E86D4; text-decoration:none;">${ECO_CONTACT.phone}</a></div>
-</td></tr></table>
-</td></tr></table>`;
+function contactBlock(label: string, _role: string) {
+  // Egységes kapcsolat: elöl a diszpécser, utána a technikai segítség. Koreai / többnyelvű levélben kétnyelvű.
+  const lang = label === "Your contact" ? "en" : label === "Kapcsolattartó" ? "hu" : "both";
+  void _role;
+  return contactBlockHtml({ lang, accent: "#0E86D4", badgeBg: "#0B3F8F", badgeFg: "#FFFFFF", ink: "#0B2540", muted: "#475569", label: "#7A93AB", line: "#DCEBF7", topBorder: true });
 }
 
 const FOOTERS: Record<Lang, { sent: string; rights: string }> = {

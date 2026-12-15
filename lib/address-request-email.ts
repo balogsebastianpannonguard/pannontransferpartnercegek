@@ -219,7 +219,7 @@ ${logos}
 <tr><td style="padding-bottom:16px; text-align:center; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#94A3B8; font-weight:700;">${strap}</td></tr>
 <tr><td style="background:#FFFFFF; border-radius:24px; overflow:hidden; box-shadow:0 12px 40px rgba(15,23,42,0.08);">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-<tr><td style="padding:36px 32px; background:#0B172D; background:linear-gradient(135deg, #0B172D 0%, #163669 100%);">
+<tr><td bgcolor="#0B172D" style="padding:36px 32px; background:#0B172D; background-color:#0B172D; background-image:linear-gradient(135deg, #0B172D 0%, #163669 100%);">
 <div style="display:inline-block; padding:6px 12px; margin-bottom:16px; border-radius:999px; background:rgba(251,191,36,0.15); border:1px solid rgba(251,191,36,0.45); font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#FCD34D;">${esc(opts.eyebrow)}</div>
 <h1 style="margin:0; font-size:26px; line-height:1.25; color:#FFFFFF; font-weight:800;">${esc(opts.headline)}</h1>
 </td></tr>
