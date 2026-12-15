@@ -1,6 +1,7 @@
 import nodemailer, { Transporter, SendMailOptions } from "nodemailer";
 import { env } from "./env";
 import { logEmail } from "./email-log";
+import { withContactFooter } from "./email-contact-footer";
 
 let transporter: Transporter | null = null;
 
@@ -44,11 +45,13 @@ export interface EmailOptions {
   }>;
 }
 
-export async function sendEmail(options: EmailOptions): Promise<{
+export async function sendEmail(rawOptions: EmailOptions): Promise<{
   success: boolean;
   messageId?: string;
   error?: string;
 }> {
+  // Minden kimenő levél aljára: diszpécser + technikai elérhetőség.
+  const options = withContactFooter(rawOptions);
   try {
     const mailTransporter = createTransporter();
 
